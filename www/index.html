@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<title>Texto a PDF v1.0</title>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#1b1b1b;--panel2:#242424;--line:#383838;--text:#f4f4f4;--muted:#b8b8b8;--orange:#ff8a00;--yellow:#ffd21a;--green:#38b56b}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{padding:clamp(10px,2vw,22px)}
+.app{max-width:1100px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 18px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#ffb52e,#e66c00);display:grid;place-items:center;color:#171717;font-weight:900;font-size:20px;box-shadow:0 4px 0 #8c4100}
+h1{font-size:clamp(20px,3vw,27px);margin:0}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.tag{border:1px solid #386d4b;color:#8ee0a9;border-radius:20px;padding:6px 10px;font-size:11px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0;box-shadow:0 5px 18px #0005}
+h2{font-size:15px;margin:0 0 12px;color:var(--yellow)}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+textarea,input,select{width:100%;background:#101010;color:#fff;border:1px solid #555;border-radius:10px;padding:12px;font:inherit;outline:none}
+textarea{min-height:350px;resize:vertical;line-height:1.55;font-size:15px}
+textarea:focus,input:focus,select:focus{border-color:var(--yellow);box-shadow:0 0 0 2px #ffd21a25}
+input::placeholder,textarea::placeholder{color:#888}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:13px}
+.field.full{grid-column:1/-1}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+button{border:0;border-radius:11px;padding:12px 15px;font-weight:750;font-size:13px;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid white;outline-offset:2px}
+.primary{background:linear-gradient(180deg,#ffd84a,#ff9b00);color:#171717;box-shadow:0 3px 0 #a95a00}
+.secondary{background:#333;color:#fff;border:1px solid #555}
+button:active{transform:translateY(1px);box-shadow:none}
+.status{font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}
+.stats{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin-top:8px}
+.preview-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.pages{display:flex;flex-direction:column;gap:12px;max-height:690px;overflow:auto;padding:2px}
+.page{background:#fff;color:#171717;width:100%;aspect-ratio:210/297;max-width:440px;margin:0 auto;padding:9% 9%;box-shadow:0 2px 10px #0008;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Arial,sans-serif;line-height:1.45}
+.page p{margin:0 0 .8em}
+.empty{color:#777;text-align:center;padding:40px 12px;font-size:13px}
+.note{color:var(--muted);font-size:11px;line-height:1.5;margin-top:12px}
+footer{text-align:center;color:#777;font-size:10px;margin:16px 0 4px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.pages{max-height:520px}.page{max-width:100%}textarea{min-height:260px}}
+@media(orientation:landscape) and (max-height:550px){.layout{grid-template-columns:1fr 1fr}textarea{min-height:210px}.pages{max-height:calc(100vh - 170px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="mark">PDF</div><div><h1>Texto a PDF</h1><div class="sub">Conversión local · v1.0</div></div></div>
+ <div class="tag">● SIN CONEXIÓN</div>
+</header>
+<main class="layout">
+<section class="panel">
+ <h2>1. Escribe o pega tu texto</h2>
+ <label for="content">Contenido del documento</label>
+ <textarea id="content" spellcheck="true" placeholder="Escribe aquí o pega un texto extenso. La aplicación lo distribuirá automáticamente en tantas páginas como necesite."></textarea>
+ <div class="stats"><span id="count">0 caracteres</span><span id="pagesCount">0 páginas estimadas</span></div>
+ <div class="fields">
+  <div class="field full"><label for="docTitle">Título del documento (opcional)</label><input id="docTitle" maxlength="120" placeholder="Título"></div>
+  <div><label for="paper">Papel</label><select id="paper"><option value="A4">A4</option><option value="LETTER">Carta</option></select></div>
+  <div><label for="fontSize">Tamaño de letra</label><select id="fontSize"><option value="10">10 pt</option><option value="11" selected>11 pt</option><option value="12">12 pt</option><option value="14">14 pt</option><option value="16">16 pt</option></select></div>
+  <div><label for="margin">Márgenes</label><select id="margin"><option value="normal" selected>Normales</option><option value="narrow">Estrechos</option><option value="wide">Amplios</option></select></div>
+  <div><label for="filename">Nombre del PDF</label><input id="filename" value="Mi documento" maxlength="90"></div>
+ </div>
+ <div class="actions">
+  <button class="primary" id="makePdf">GENERAR Y DESCARGAR PDF</button>
+  <button class="secondary" id="clear">Limpiar texto</button>
+ </div>
+ <div class="status" id="status" role="status" aria-live="polite">El documento se procesa íntegramente en este dispositivo.</div>
+ <div class="note">El PDF se crea directamente, sin Internet ni servicios externos. Se admiten textos largos y varias páginas. Para guardar, el navegador puede solicitar permiso de descarga.</div>
+</section>
+<section class="panel">
+ <div class="preview-head"><h2 style="margin:0">2. Vista previa</h2><span class="tag" id="previewTag">A4 · vertical</span></div>
+ <div class="pages" id="preview"><div class="empty">La vista previa aparecerá aquí al escribir.</div></div>
+ <div class="actions"><button class="secondary" id="saveHtml">DESCARGAR ESTA APP AL DISPOSITIVO</button></div>
+</section>
+</main>
+<footer>Texto a PDF v1.0 · Procesamiento local · No se envía ningún texto a Internet</footer>
+</div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const content=$('content'),title=$('docTitle'),paper=$('paper'),fontSize=$('fontSize'),margin=$('margin'),filename=$('filename');
+let pages=[];
+const metrics={A4:{w:595.28,h:841.89},LETTER:{w:612,h:792}};
+function safeName(s){return (s||'Mi documento').trim().replace(/[\\/:*?"<>|]+/g,'_').replace(/\s+/g,' ').slice(0,90)||'Mi documento'}
+function dimensions(){const p=metrics[paper.value];const m=margin.value==='narrow'?34:margin.value==='wide'?68:51;return {w:p.w,h:p.h,m,fs:Number(fontSize.value),leading:Number(fontSize.value)*1.42}}
+function wrapText(text,maxChars){
+ const out=[];for(const raw of text.replace(/\r/g,'').split('\n')){if(raw===''){out.push('');continue}
+  const words=raw.split(/\s+/);let line='';
+  for(const word of words){if(!line){line=word;continue}if((line+' '+word).length<=maxChars){line+=' '+word}else{out.push(line);line=word}
+   while(line.length>maxChars){out.push(line.slice(0,maxChars));line=line.slice(maxChars)}
+  }out.push(line)
+ }return out
+}
+function buildPages(){
+ const d=dimensions(),usableW=d.w-2*d.m,usableH=d.h-2*d.m-(title.value.trim()?d.leading*2.3:0);
+ const approxChars=Math.max(24,Math.floor(usableW/(d.fs*.50)));
+ const maxLines=Math.max(8,Math.floor(usableH/d.leading));
+ let lines=wrapText(content.value,approxChars),result=[],current=[];
+ if(title.value.trim())current.push({kind:'title',text:title.value.trim()});
+ for(const line of lines){if(current.length>=maxLines){result.push(current);current=[]}current.push({kind:'body',text:line})}
+ if(current.length||!result.length)result.push(current);
+ pages=result;return pages
+}
+function update(){
+ const txt=content.value; $('count').textContent=txt.length.toLocaleString('es-ES')+' caracteres';
+ const p=buildPages();$('pagesCount').textContent=p.length+' página'+(p.length===1?'':'s')+' estimada'+(p.length===1?'':'s');
+ $('previewTag').textContent=paper.value+' · vertical';const box=$('preview');box.innerHTML='';
+ if(!txt.trim()&&!title.value.trim()){box.innerHTML='<div class="empty">La vista previa aparecerá aquí al escribir.</div>';return}
+ p.slice(0,12).forEach((pg,i)=>{const el=document.createElement('div');el.className='page';el.style.fontSize=dimensions().fs+'pt';el.innerHTML=pg.map(x=>x.kind==='title'?'<strong>'+escapeHtml(x.text)+'</strong><br><br>':escapeHtml(x.text)).join('<br>');box.appendChild(el)});
+ if(p.length>12){const more=document.createElement('div');more.className='empty';more.textContent='Se muestran las primeras 12 de '+p.length+' páginas.';box.appendChild(more)}
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function cp1252(s){const map={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159};let a=[];for(const ch of s){let n=map[ch];if(n===undefined){const c=ch.charCodeAt(0);n=c<=255?c:63}a.push(n)}return a}
+function pdfEscape(s){return cp1252(s).map(b=>b===40||b===41||b===92?'\\'+String.fromCharCode(b):b<32?' ':String.fromCharCode(b)).join('')}
+function makePdfBytes(){
+ const d=dimensions(),all=buildPages(),objects=[];
+ const add=o=>{objects.push(o);return objects.length};
+ add('<< /Type /Catalog /Pages 2 0 R >>');
+ add('');
+ add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+ const kids=[];
+ all.forEach(pg=>{
+  const commands=[];let y=d.h-d.m;
+  if(title.value.trim()){commands.push('BT /F1 '+(d.fs+4)+' Tf '+d.m+' '+y+' Td ('+pdfEscape(title.value.trim())+') Tj ET');y-=d.leading*2.2}
+  y-=d.fs*0.5;
+  for(const item of pg){if(item.kind==='title')continue;
+   if(y<d.m+d.leading)break;
+   commands.push('BT /F1 '+d.fs+' Tf '+d.m+' '+y.toFixed(2)+' Td ('+pdfEscape(item.text)+') Tj ET');y-=d.leading;
+  }
+  const stream=commands.join('\n');
+  const streamObj='<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream';
+  const contentId=add(streamObj);
+  const pageId=add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+d.w.toFixed(2)+' '+d.h.toFixed(2)+'] /Resources << /Font << /F1 3 0 R >> >> /Contents '+contentId+' 0 R >>');
+  kids.push(pageId+' 0 R');
+ });
+ objects[1]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+kids.length+' >>';
+ let pdf='%PDF-1.4\n%âãÏÓ\n',offsets=[0];
+ for(let i=0;i<objects.length;i++){offsets.push(pdf.length);pdf+=(i+1)+' 0 obj\n'+objects[i]+'\nendobj\n'}
+ const xref=pdf.length;pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+ for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+ pdf+='trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+ const bytes=new Uint8Array(pdf.length);
+ for(let i=0;i<pdf.length;i++)bytes[i]=pdf.charCodeAt(i)&255;
+ return bytes;
+}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+$('makePdf').addEventListener('click',()=>{
+ if(!content.value.trim()&&!title.value.trim()){$('status').textContent='Escribe o pega algún texto antes de generar el PDF.';return}
+ try{const bytes=makePdfBytes();const blob=new Blob([bytes],{type:'application/pdf'});download(blob,safeName(filename.value)+'.pdf');$('status').textContent='PDF generado: '+pages.length+' página(s). Comprueba la carpeta de descargas.'}
+ catch(e){$('status').textContent='No se pudo generar el PDF: '+e.message}
+});
+$('clear').addEventListener('click',()=>{content.value='';title.value='';update();$('status').textContent='Editor limpio.';content.focus()});
+$('saveHtml').addEventListener('click',()=>{const blob=new Blob(['<!doctype html>\n'+document.documentElement.outerHTML],{type:'text/html;charset=utf-8'});download(blob,'Texto_a_PDF_v1_0.html')});
+[content,title,paper,fontSize,margin].forEach(el=>el.addEventListener('input',update));
+[paper,fontSize,margin].forEach(el=>el.addEventListener('change',update));
+update();
+})();
+</script>
+</body>
+</html>
